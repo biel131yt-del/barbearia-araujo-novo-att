@@ -35,7 +35,7 @@ export async function createPixOrder({appointmentId,amountCents,email}:{appointm
   const idempotencyKey=`appointment-${appointmentId}-pix-v1`;
   const [existing]=await sql`SELECT * FROM payments WHERE appointment_id=${appointmentId} AND provider='mercadopago' ORDER BY id DESC LIMIT 1`;
   if(existing?.order_id)return publicPix(existing);
-  const [paymentRow]=await sql`INSERT INTO payments(appointment_id,amount_cents,payment_method,status,provider,idempotency_key) VALUES(${appointmentId},${amountCents},'pix','pending','mercadopago',${idempotencyKey}) ON CONFLICT (idempotency_key) DO UPDATE SET updated_at=NOW() RETURNING *`;
+  const [paymentRow]=await sql`INSERT INTO payments(appointment_id,amount_cents,payment_method,status,provider,idempotency_key) VALUES(${appointmentId},${amountCents},'pix','pending','mercadopago',${idempotencyKey}) ON CONFLICT (idempotency_key) WHERE idempotency_key IS NOT NULL DO UPDATE SET updated_at=NOW() RETURNING *`;
   const amount=(amountCents/100).toFixed(2);
   const order=await mercadoPago("/v1/orders",{method:"POST",headers:{"X-Idempotency-Key":idempotencyKey},body:JSON.stringify({type:"online",total_amount:amount,external_reference:`appointment_${appointmentId}`,processing_mode:"automatic",config:{location:{state_id:"BR-RS"}},transactions:{payments:[{amount,payment_method:{id:"pix",type:"bank_transfer"},expiration_time:"PT30M"}]},payer:{email}})});
   const transaction=paymentFrom(order),method=transaction?.payment_method??{};

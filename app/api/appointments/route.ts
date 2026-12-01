@@ -13,6 +13,20 @@ export async function POST(req: Request) {
       { status: 401 },
     );
   try {
+    await sql`
+      UPDATE appointments a SET status='cancelled', cancelled_at=NOW(), updated_at=NOW()
+      WHERE a.client_id=${client.id}
+        AND a.whatsapp_required=false
+        AND a.payment_status='pending'
+        AND a.status='scheduled'
+        AND NOT EXISTS (
+          SELECT 1 FROM payments p
+          WHERE p.appointment_id=a.id
+            AND p.provider='mercadopago'
+            AND p.order_id IS NOT NULL
+            AND p.status IN ('pending','approved')
+        )
+    `;
     const [pending] =
       await sql`SELECT id,service_name,appointment_date::text,appointment_time,client_name,price_cents,whatsapp_opened_at FROM appointments WHERE client_id=${client.id} AND whatsapp_required=true AND whatsapp_client_reported_at IS NULL AND status IN ('scheduled','confirmed') ORDER BY created_at DESC LIMIT 1`;
     const settings = await publicSettings();
@@ -31,10 +45,8 @@ export async function POST(req: Request) {
         },
         { status: 409 },
       );
-    const { service_id, date, time, expected_price_cents } = await req.json();
+    const { service_id, date, time } = await req.json();
     if (
-      !Number.isInteger(expected_price_cents) ||
-      expected_price_cents < 0 ||
       !Number.isInteger(service_id) ||
       !validDate(date || "") ||
       !/^([01]\d|2[0-3]):[0-5]\d$/.test(time || "")
@@ -48,7 +60,7 @@ export async function POST(req: Request) {
       SELECT ${client.id}, ${client.name}, ${client.phone}, s.id, s.name, COALESCE(p.price_cents,s.price_cents), s.duration_minutes, ${date}::date, ${time}::time, false
       FROM services s LEFT JOIN service_promotions p ON p.service_id=s.id AND p.is_active=true
       AND ${date}::date BETWEEN p.valid_from AND p.valid_until AND p.price_cents<s.price_cents
-      WHERE s.id = ${service_id} AND s.is_active = true AND COALESCE(p.price_cents,s.price_cents) = ${expected_price_cents}
+      WHERE s.id = ${service_id} AND s.is_active = true
       AND (${date}::date + ${time}::time) AT TIME ZONE 'America/Sao_Paulo' > NOW()
       AND EXISTS (SELECT 1 FROM availability_windows w WHERE w.work_date = ${date}::date
         AND ${time}::time >= w.start_time AND ${date}::date + ${time}::time + s.duration_minutes * INTERVAL '1 minute' <= w.work_date + w.end_time
@@ -61,7 +73,8 @@ export async function POST(req: Request) {
       return NextResponse.json(
         {
           error:
-            "O horário ou preço mudou. Selecione a data novamente para atualizar.",
+            "Esse horário não está mais disponível. Escolha outro.",
+          code: "slot_unavailable",
         },
         { status: 409 },
       );

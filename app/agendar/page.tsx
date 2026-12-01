@@ -156,7 +156,7 @@ export default function Agendar() {
           window.dispatchEvent(
             new CustomEvent("booking-reserved", { detail: d.pending }),
           );
-        if (r.status === 409) {
+        if (r.status === 409 && d.code === "slot_unavailable") {
           setTimes((t) => t.filter((x) => x !== time));
           setTime("");
           setStep(2);
