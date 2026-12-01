@@ -45,7 +45,7 @@ export async function POST(req: Request) {
       );
     const [appointment] = await sql`
       INSERT INTO appointments(client_id, client_name, client_phone, service_id, service_name, price_cents, duration_minutes, appointment_date, appointment_time, whatsapp_required)
-      SELECT ${client.id}, ${client.name}, ${client.phone}, s.id, s.name, COALESCE(p.price_cents,s.price_cents), s.duration_minutes, ${date}::date, ${time}::time, true
+      SELECT ${client.id}, ${client.name}, ${client.phone}, s.id, s.name, COALESCE(p.price_cents,s.price_cents), s.duration_minutes, ${date}::date, ${time}::time, false
       FROM services s LEFT JOIN service_promotions p ON p.service_id=s.id AND p.is_active=true
       AND ${date}::date BETWEEN p.valid_from AND p.valid_until AND p.price_cents<s.price_cents
       WHERE s.id = ${service_id} AND s.is_active = true AND COALESCE(p.price_cents,s.price_cents) = ${expected_price_cents}
@@ -66,19 +66,7 @@ export async function POST(req: Request) {
         { status: 409 },
       );
     after(() => drainPushJobs().then(() => {}));
-    return NextResponse.json(
-      {
-        appointment,
-        pending: {
-          ...appointment,
-          whatsapp_url: whatsappUrl(
-            appointment as any,
-            settings.telefone_whatsapp,
-          ),
-        },
-      },
-      { status: 201 },
-    );
+    return NextResponse.json({ appointment }, { status: 201 });
   } catch (error: any) {
     if (error.code === "23505")
       return NextResponse.json(
