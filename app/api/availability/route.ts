@@ -5,6 +5,53 @@ export async function GET(req: Request) {
   const params = new URL(req.url).searchParams;
   const date = params.get("date") || "";
   const month = params.get("month");
+  if (params.get("next") === "1") {
+    const today = localDate();
+    const [service] = await sql`
+      SELECT id, name, duration_minutes
+      FROM services
+      WHERE is_active=true
+      ORDER BY is_featured DESC, duration_minutes DESC, id
+      LIMIT 1
+    `;
+    if (!service)
+      return NextResponse.json(
+        { today, today_open: false, slots: [] },
+        { headers: { "Cache-Control": "no-store" } },
+      );
+    const [windows, busy] = await Promise.all([
+      sql`SELECT work_date::text,start_time,end_time
+          FROM availability_windows
+          WHERE work_date>=${today}::date
+            AND work_date<${today}::date+INTERVAL '21 days'
+          ORDER BY work_date,start_time`,
+      sql`SELECT appointment_date::text,appointment_time,duration_minutes
+          FROM appointments
+          WHERE appointment_date>=${today}::date
+            AND appointment_date<${today}::date+INTERVAL '21 days'
+            AND status NOT IN ('cancelled','no_show')`,
+    ]);
+    const days = [...new Set(windows.map((w) => w.work_date as string))];
+    const slots = days
+      .flatMap((workDate) =>
+        availableSlots(
+          workDate,
+          windows.filter((w) => w.work_date === workDate) as any,
+          busy.filter((b) => b.appointment_date === workDate) as any,
+          Number(service.duration_minutes),
+        ).map((time) => ({ date: workDate, time })),
+      )
+      .slice(0, 4);
+    return NextResponse.json(
+      {
+        today,
+        today_open: slots.some((slot) => slot.date === today),
+        service: { id: service.id, name: service.name },
+        slots,
+      },
+      { headers: { "Cache-Control": "no-store" } },
+    );
+  }
   if (month) {
     const serviceId = Number(params.get("service_id"));
     if (
