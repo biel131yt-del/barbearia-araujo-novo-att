@@ -10,6 +10,9 @@ import {
   ArrowLeft,
   Clock,
   CalendarDays,
+  Copy,
+  QrCode,
+  RefreshCw,
 } from "lucide-react";
 import { localDate } from "@/lib/availability";
 type Service = {
@@ -21,7 +24,15 @@ type Service = {
   image_url: string | null;
   is_featured: boolean;
 };
-type Client = { id: number; name: string; phone: string };
+type Client = { id: number; name: string; phone: string; email: string | null };
+type PixCheckout = {
+  order_id: string;
+  status: string;
+  qr_code: string;
+  qr_code_base64: string;
+  ticket_url: string | null;
+  expires_at: string | null;
+};
 const money = (c: number) =>
   (c / 100).toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
 export default function Agendar() {
@@ -38,6 +49,10 @@ export default function Agendar() {
     [loading, setLoading] = useState(false),
     [saving, setSaving] = useState(false),
     [success, setSuccess] = useState(false);
+  const [payerEmail, setPayerEmail] = useState("");
+  const [pix, setPix] = useState<PixCheckout | null>(null);
+  const [paymentStatus, setPaymentStatus] = useState("pending");
+  const [copied, setCopied] = useState(false);
   useEffect(() => {
     const controller = new AbortController();
     Promise.all([
@@ -51,6 +66,7 @@ export default function Agendar() {
     ])
       .then(([c, s]) => {
         setClient(c.client);
+        setPayerEmail(c.client?.email || "");
         setServices(s.services);
         setReady(true);
       })
@@ -90,6 +106,36 @@ export default function Agendar() {
       });
     return () => controller.abort();
   }, [date, service]);
+  useEffect(() => {
+    if (!pix?.order_id || paymentStatus === "approved") return;
+    const check = async () => {
+      try {
+        const r = await fetch(
+          `/api/payments/status?order_id=${encodeURIComponent(pix.order_id)}`,
+          { cache: "no-store" },
+        );
+        const d = await r.json();
+        if (d.status === "approved") {
+          setPaymentStatus("approved");
+          setSuccess(true);
+        } else if (d.status === "expired") {
+          setPaymentStatus("expired");
+          setError("Este Pix expirou e o horário foi liberado. Faça um novo agendamento.");
+        }
+      } catch {}
+    };
+    void check();
+    const timer = window.setInterval(check, 5000);
+    return () => window.clearInterval(timer);
+  }, [pix?.order_id, paymentStatus]);
+
+  async function copyPix() {
+    if (!pix?.qr_code) return;
+    await navigator.clipboard.writeText(pix.qr_code);
+    setCopied(true);
+    window.setTimeout(() => setCopied(false), 2500);
+  }
+
   async function book() {
     setSaving(true);
     setError("");
@@ -117,11 +163,21 @@ export default function Agendar() {
         }
         throw new Error(d.error);
       }
-      if (d.pending)
-        window.dispatchEvent(
-          new CustomEvent("booking-reserved", { detail: d.pending }),
-        );
-      setSuccess(true);
+      const paymentResponse = await fetch("/api/payments/pix", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          appointment_id: d.appointment.id,
+          email: payerEmail,
+        }),
+      });
+      const payment = await paymentResponse.json();
+      if (!paymentResponse.ok) throw new Error(payment.error);
+      if (payment.status === "approved") setSuccess(true);
+      else {
+        setPix(payment);
+        setPaymentStatus(payment.status || "pending");
+      }
     } catch (e) {
       setError(
         e instanceof Error
@@ -163,7 +219,7 @@ export default function Agendar() {
           ) : success ? (
             <section className="rounded-3xl border border-white/10 bg-white/5 p-8 text-center">
               <CheckCircle2 size={48} className="text-green-400 mx-auto mb-4" />
-              <h2 className="text-2xl font-bold">Horário reservado!</h2>
+              <h2 className="text-2xl font-bold">Pagamento confirmado!</h2>
               <p className="text-slate-300 mt-3">
                 {service?.name} ·{" "}
                 {new Date(`${date}T12:00:00`).toLocaleDateString("pt-BR")} às{" "}
@@ -172,6 +228,43 @@ export default function Agendar() {
               <Link className={`${primary} inline-block mt-6`} href="/cliente">
                 Ver meus agendamentos
               </Link>
+            </section>
+          ) : pix ? (
+            <section className="rounded-3xl border border-white/10 bg-white/5 p-5 sm:p-8 text-center space-y-5">
+              <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-emerald-500/15 text-emerald-300">
+                <QrCode size={30} />
+              </div>
+              <div>
+                <h2 className="text-2xl font-bold">Pague com Pix</h2>
+                <p className="mt-2 text-sm text-slate-300">
+                  Escaneie o QR Code ou copie o código. A confirmação é automática.
+                </p>
+              </div>
+              {pix.qr_code_base64 && (
+                <img
+                  src={`data:image/png;base64,${pix.qr_code_base64}`}
+                  alt="QR Code Pix"
+                  className="mx-auto w-60 max-w-full rounded-2xl bg-white p-3"
+                />
+              )}
+              <div className="rounded-2xl bg-brand-950/70 p-4 text-left">
+                <p className="text-xs text-slate-400 mb-2">Pix Copia e Cola</p>
+                <p className="break-all text-xs text-slate-300 line-clamp-3">{pix.qr_code}</p>
+              </div>
+              <button className={primary} onClick={copyPix}>
+                <Copy size={18} /> {copied ? "Código copiado!" : "Copiar código Pix"}
+              </button>
+              {pix.ticket_url && (
+                <a className="block rounded-xl border border-white/20 py-3 font-semibold" href={pix.ticket_url} target="_blank" rel="noreferrer">
+                  Abrir página do Pix
+                </a>
+              )}
+              <p role="status" className="flex items-center justify-center gap-2 text-sm text-amber-200">
+                <RefreshCw size={15} className="animate-spin" /> Aguardando o pagamento…
+              </p>
+              <p className="text-xs text-slate-400">
+                O Pix vence em 30 minutos. Não feche esta tela até aparecer a confirmação.
+              </p>
             </section>
           ) : !client ? (
             <section className="rounded-3xl border border-white/10 bg-white/5 p-7 space-y-4">
@@ -346,12 +439,29 @@ export default function Agendar() {
                       </dd>
                     </div>
                   </dl>
+                  <label className="block text-left">
+                    <span className="mb-2 block text-sm font-medium text-slate-300">
+                      E-mail para o comprovante
+                    </span>
+                    <input
+                      type="email"
+                      required
+                      value={payerEmail}
+                      onChange={(e) => setPayerEmail(e.target.value)}
+                      placeholder="seu@email.com"
+                      className="w-full rounded-xl border border-white/10 bg-brand-950/60 px-4 py-3 text-white outline-none focus:border-red-500"
+                    />
+                  </label>
                   <p className="text-xs text-slate-400">
-                    Pagamento no atendimento. Seu horário só será reservado após
-                    a confirmação abaixo.
+                    Ao continuar, o Pix será gerado com o valor total. O horário
+                    fica reservado por 30 minutos enquanto aguardamos o pagamento.
                   </p>
-                  <button disabled={saving} className={primary} onClick={book}>
-                    {saving ? "Reservando…" : "Confirmar meu horário"}
+                  <button
+                    disabled={saving || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(payerEmail)}
+                    className={primary}
+                    onClick={book}
+                  >
+                    {saving ? "Gerando Pix…" : "Gerar Pix e reservar"}
                   </button>
                   <button
                     disabled={saving}

@@ -1,0 +1,14 @@
+BEGIN;
+ALTER TABLE payments ADD COLUMN IF NOT EXISTS provider TEXT NOT NULL DEFAULT 'manual';
+ALTER TABLE payments ADD COLUMN IF NOT EXISTS order_id TEXT;
+ALTER TABLE payments ADD COLUMN IF NOT EXISTS transaction_id TEXT;
+ALTER TABLE payments ADD COLUMN IF NOT EXISTS qr_code TEXT;
+ALTER TABLE payments ADD COLUMN IF NOT EXISTS qr_code_base64 TEXT;
+ALTER TABLE payments ADD COLUMN IF NOT EXISTS ticket_url TEXT;
+ALTER TABLE payments ADD COLUMN IF NOT EXISTS expires_at TIMESTAMPTZ;
+ALTER TABLE payments ADD COLUMN IF NOT EXISTS idempotency_key TEXT;
+ALTER TABLE payments ADD COLUMN IF NOT EXISTS updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW();
+CREATE UNIQUE INDEX IF NOT EXISTS payments_order_id_unique ON payments(order_id) WHERE order_id IS NOT NULL;
+CREATE UNIQUE INDEX IF NOT EXISTS payments_idempotency_unique ON payments(idempotency_key) WHERE idempotency_key IS NOT NULL;
+CREATE UNIQUE INDEX IF NOT EXISTS revenues_payment_unique ON revenues(payment_id) WHERE payment_id IS NOT NULL;
+COMMIT;
