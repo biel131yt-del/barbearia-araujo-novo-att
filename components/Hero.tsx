@@ -51,10 +51,10 @@ export default function Hero() {
         fill
         priority
         sizes="(max-width: 768px) 100vw, 1200px"
-        className="absolute inset-0 -z-20 object-cover object-[64%_center] md:object-center"
+        className="absolute inset-0 z-0 object-cover object-[64%_center] md:object-center"
       />
-      <div className="absolute inset-0 -z-10 bg-gradient-to-b from-black/40 via-black/45 to-brand-950/80 md:bg-gradient-to-r md:from-black/80 md:via-black/30 md:to-black/10" />
-      <div className="pointer-events-none absolute inset-0 -z-10 bg-[linear-gradient(to_bottom,rgba(4,18,32,0.08),transparent_35%,rgba(4,18,32,0.22))]" />
+      <div className="absolute inset-0 z-[1] bg-gradient-to-b from-black/40 via-black/45 to-brand-950/80 md:bg-gradient-to-r md:from-black/80 md:via-black/30 md:to-black/10" />
+      <div className="pointer-events-none absolute inset-0 z-[1] bg-[linear-gradient(to_bottom,rgba(4,18,32,0.08),transparent_35%,rgba(4,18,32,0.22))]" />
 
       <div className="relative z-10 flex flex-col items-center gap-4 text-center sm:items-start sm:text-left md:gap-6">
         <motion.div
