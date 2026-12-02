@@ -1,7 +1,8 @@
 "use client";
 
 import Link from "next/link";
-import { Scissors, Phone, MapPin, Instagram, Facebook } from "lucide-react";
+import Image from "next/image";
+import { Phone, MapPin, Instagram, Facebook } from "lucide-react";
 import { usePublicSettings, contactLink } from "@/lib/public-settings";
 
 export default function Footer() {
@@ -11,9 +12,13 @@ export default function Footer() {
       <div className="container-mobile">
         <div className="flex flex-col items-center gap-6 mb-10 md:flex-row md:justify-between">
           <div className="flex items-center gap-2.5">
-            <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-gradient-to-br from-brand-600 to-brand-900 text-white shadow-glow-red-sm">
-              <Scissors className="h-5 w-5" />
-            </div>
+            <Image
+              src="/logo-felipe-araujo.png"
+              alt="Logo Barbearia Felipe Araújo"
+              width={48}
+              height={67}
+              className="h-[60px] w-auto rounded-md border border-white/15 object-contain shadow-glow-red-sm"
+            />
             <div className="leading-tight">
               <p className="font-display text-xl tracking-wide text-white">
                 {settings.nome_barbearia.toUpperCase()}
