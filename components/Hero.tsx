@@ -44,7 +44,7 @@ export default function Hero() {
     return () => controller.abort();
   }, []);
   return (
-    <section className="relative isolate min-h-[680px] overflow-hidden rounded-[2.5rem] border border-white/10 p-6 text-white shadow-2xl md:mt-10 md:grid md:min-h-[560px] md:grid-cols-2 md:gap-10 md:p-10 lg:p-12">
+    <section className="relative isolate min-h-[680px] overflow-hidden border-y border-white/10 p-6 text-white shadow-2xl md:grid md:min-h-[calc(100svh-80px)] md:grid-cols-2 md:gap-10 md:p-10 lg:p-12">
       <Image
         src="/hero-barbearia-felipe.png"
         alt="Barbeiro realizando um corte em uma barbearia"
@@ -53,8 +53,8 @@ export default function Hero() {
         sizes="(max-width: 768px) 100vw, 1200px"
         className="absolute inset-0 -z-20 object-cover object-[64%_center] md:object-center"
       />
-      <div className="absolute inset-0 -z-10 bg-gradient-to-b from-brand-950/55 via-brand-950/75 to-brand-950/95 md:bg-gradient-to-r md:from-brand-950/95 md:via-brand-950/70 md:to-brand-950/35" />
-      <div className="pointer-events-none absolute inset-0 -z-10 bg-[radial-gradient(circle_at_70%_35%,transparent_0%,rgba(4,18,32,0.18)_45%,rgba(4,18,32,0.6)_100%)]" />
+      <div className="absolute inset-0 -z-10 bg-gradient-to-b from-black/40 via-black/45 to-brand-950/80 md:bg-gradient-to-r md:from-black/80 md:via-black/30 md:to-black/10" />
+      <div className="pointer-events-none absolute inset-0 -z-10 bg-[linear-gradient(to_bottom,rgba(4,18,32,0.08),transparent_35%,rgba(4,18,32,0.22))]" />
 
       <div className="relative z-10 flex flex-col items-center gap-4 text-center sm:items-start sm:text-left md:gap-6">
         <motion.div
