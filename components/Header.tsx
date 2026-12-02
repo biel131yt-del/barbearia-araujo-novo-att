@@ -1,17 +1,25 @@
 "use client";
 import { useState } from "react";
 import Link from "next/link";
-import { Scissors, Menu, X } from "lucide-react";
+import Image from "next/image";
+import { Menu, X } from "lucide-react";
 import { usePublicSettings, contactLink } from "@/lib/public-settings";
 export default function Header() {
   const settings = usePublicSettings();
   const [open, setOpen] = useState(false);
   return (
     <header className="sticky top-0 z-50 border-b border-white/10 bg-brand-950/95 backdrop-blur">
-      <div className="container-mobile h-16 flex items-center justify-between gap-4">
+      <div className="container-mobile h-[76px] flex items-center justify-between gap-4 md:h-20">
         <Link href="/" className="flex items-center gap-3">
-          <Scissors className="brand-accent" />
-          <span className="font-display text-xl tracking-wide text-white">
+          <Image
+            src="/logo-felipe-araujo.png"
+            alt="Logo Barbearia Felipe Araújo"
+            width={44}
+            height={62}
+            priority
+            className="h-[58px] w-auto rounded-md border border-white/15 object-contain shadow-sm"
+          />
+          <span className="font-display text-lg tracking-wide text-white sm:text-xl">
             {settings.nome_barbearia.toUpperCase()}
           </span>
         </Link>
