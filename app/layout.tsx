@@ -17,14 +17,38 @@ const bebasNeue = Bebas_Neue({
 });
 
 export const metadata: Metadata = {
-  title: "Barbearia Araujo — Agende seu corte",
+  metadataBase: new URL("https://barbearia-araujo-projeto-novo.vercel.app"),
+  title: "Barbearia Felipe Araújo — Agende seu corte",
   description:
-    "Agende corte, barba e combo na Barbearia Araujo. Rápido, pelo celular, com reserva pelo aplicativo.",
+    "Agende corte, barba e combo na Barbearia Felipe Araújo. Rápido, pelo celular, com reserva pelo aplicativo.",
   icons: [
-    { rel: "icon", type: "image/svg+xml", url: "/icon.svg" },
-    { rel: "icon", url: "/icon-192.png" },
-    { rel: "apple-touch-icon", url: "/apple-touch-icon.png" },
+    { rel: "icon", type: "image/png", url: "/logo-felipe-araujo.png" },
+    { rel: "apple-touch-icon", url: "/logo-felipe-araujo.png" },
   ],
+  openGraph: {
+    type: "website",
+    locale: "pt_BR",
+    url: "/",
+    siteName: "Barbearia Felipe Araújo",
+    title: "Barbearia Felipe Araújo — Agende seu corte",
+    description:
+      "Escolha o serviço, o dia e a hora. Reserve seu horário diretamente pelo site.",
+    images: [
+      {
+        url: "/logo-felipe-araujo.png",
+        width: 361,
+        height: 506,
+        alt: "Logo da Barbearia Felipe Araújo",
+      },
+    ],
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: "Barbearia Felipe Araújo — Agende seu corte",
+    description:
+      "Escolha o serviço, o dia e a hora. Reserve seu horário diretamente pelo site.",
+    images: ["/logo-felipe-araujo.png"],
+  },
   appleWebApp: { capable: true, statusBarStyle: "default" },
 };
 
