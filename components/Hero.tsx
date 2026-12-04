@@ -1,7 +1,6 @@
 "use client";
 
 import Link from "next/link";
-import Image from "next/image";
 import { useEffect, useState } from "react";
 import { usePublicSettings } from "@/lib/public-settings";
 import { Star, CalendarCheck, MapPin, Clock, ChevronRight } from "lucide-react";
@@ -44,17 +43,9 @@ export default function Hero() {
     return () => controller.abort();
   }, []);
   return (
-    <section className="relative isolate min-h-[680px] overflow-hidden border-y border-white/10 p-6 text-white shadow-2xl md:grid md:min-h-[calc(100svh-80px)] md:grid-cols-2 md:gap-10 md:p-10 lg:p-12">
-      <Image
-        src="/hero-barbearia-felipe.png"
-        alt="Barbeiro realizando um corte em uma barbearia"
-        fill
-        priority
-        sizes="(max-width: 768px) 100vw, 1200px"
-        className="absolute inset-0 z-0 object-cover object-[64%_center] md:object-center"
-      />
-      <div className="absolute inset-0 z-[1] bg-gradient-to-b from-black/40 via-black/45 to-brand-950/80 md:bg-gradient-to-r md:from-black/80 md:via-black/30 md:to-black/10" />
-      <div className="pointer-events-none absolute inset-0 z-[1] bg-[linear-gradient(to_bottom,rgba(4,18,32,0.08),transparent_35%,rgba(4,18,32,0.22))]" />
+    <section className="relative isolate min-h-[680px] overflow-hidden border-y border-white/10 bg-cover bg-no-repeat p-6 text-white shadow-2xl md:grid md:min-h-[calc(100svh-80px)] md:grid-cols-2 md:gap-10 md:p-10 lg:p-12" style={{ backgroundImage: "url(/hero-barbearia-felipe.png)", backgroundPosition: "64% center" }}>
+      <div className="absolute inset-0 z-[1] bg-gradient-to-b from-black/25 via-black/30 to-brand-950/65 md:bg-gradient-to-r md:from-black/70 md:via-black/20 md:to-black/5" />
+      <div className="pointer-events-none absolute inset-0 z-[1] bg-[linear-gradient(to_bottom,rgba(4,18,32,0.05),transparent_40%,rgba(4,18,32,0.12))]" />
 
       <div className="relative z-10 flex flex-col items-center gap-4 text-center sm:items-start sm:text-left md:gap-6">
         <motion.div
