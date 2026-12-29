@@ -43,11 +43,11 @@ export default function Hero() {
     return () => controller.abort();
   }, []);
   return (
-    <section className="relative isolate min-h-[680px] overflow-hidden border-y border-white/10 bg-cover bg-no-repeat p-6 text-white shadow-2xl md:grid md:min-h-[calc(100svh-80px)] md:grid-cols-2 md:gap-10 md:p-10 lg:p-12" style={{ backgroundImage: "url(/hero-barbearia-felipe.png)", backgroundPosition: "64% center" }}>
-      <div className="absolute inset-0 z-[1] bg-black/35" />
+    <section className="relative isolate overflow-hidden bg-[#151210] bg-cover bg-no-repeat bg-[position:61%_center] px-5 py-8 text-white lg:grid lg:min-h-[calc(100svh-80px)] lg:grid-cols-2 lg:items-center lg:gap-6 lg:bg-center lg:p-[3.3vw]" style={{ backgroundImage: "url('/hero-felipe-v2.webp')" }}>
+      <div aria-hidden="true" className="pointer-events-none absolute inset-0 bg-black/50 lg:bg-[linear-gradient(90deg,rgba(0,0,0,.69),rgba(0,0,0,.42)_36%,rgba(0,0,0,.08)_57%,rgba(0,0,0,.32))]" />
       
 
-      <div className="relative z-10 flex flex-col items-center gap-4 text-center sm:items-start sm:text-left md:gap-6">
+      <div className="relative z-10 flex flex-col items-center gap-4 text-center lg:items-start lg:text-left md:gap-6">
         <motion.div
           initial={{ opacity: 0, y: 10 }}
           animate={{ opacity: 1, y: 0 }}
@@ -64,8 +64,8 @@ export default function Hero() {
           transition={{ duration: 0.8 }}
           className="mt-2 sm:mt-4"
         >
-          <h1 className="font-display text-5xl sm:text-6xl md:text-7xl lg:text-8xl leading-[0.95] tracking-wide text-center sm:text-left text-balance">
-            SEU CORTE PRONTO EM{" "}
+          <h1 className="font-display text-[clamp(2rem,11.5vw,4.5rem)] lg:text-[min(6.35vw,7rem)] leading-[1.02] tracking-wide text-center lg:text-left drop-shadow-lg">
+            SEU CORTE PRONTO<br />EM{" "}
             <span className="brand-accent font-extrabold">1 CLIQUE.</span>
           </h1>
         </motion.div>
@@ -74,7 +74,7 @@ export default function Hero() {
           initial={{ opacity: 0, y: 10 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 1 }}
-          className="mt-3 max-w-md text-sm leading-relaxed text-slate-200 drop-shadow-md md:text-base lg:text-lg"
+          className="mt-3 max-w-md text-center text-sm leading-relaxed text-white/90 drop-shadow-md md:text-base lg:text-lg"
         >
           Escolha o serviço, o dia e a hora. Reserve diretamente pelo
           aplicativo. Sem burocracia, com estilo.
@@ -87,7 +87,7 @@ export default function Hero() {
           className="mt-6 flex w-full max-w-md flex-col gap-3 sm:w-auto sm:max-w-none sm:flex-row"
         >
           <Link href="/agendar" className="group relative flex-1">
-            <button className="inline-flex items-center justify-center gap-2.5 whitespace-nowrap rounded-xl font-semibold transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-red-500 active:scale-[0.98] disabled:pointer-events-none disabled:opacity-50 h-16 px-8 text-lg press w-full bg-accent text-white shadow-glow-red hover:shadow-glow-red hover:brightness-110">
+            <button className="inline-flex items-center justify-center gap-2.5 whitespace-nowrap rounded-xl font-semibold transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-red-500 active:scale-[0.98] disabled:pointer-events-none disabled:opacity-50 h-14 px-5 text-base xl:h-16 xl:px-8 xl:text-lg press w-full bg-accent text-white shadow-glow-red hover:shadow-glow-red hover:brightness-110">
               <CalendarCheck className="h-5 w-5" />
               Agendar Agora
             </button>
@@ -95,14 +95,14 @@ export default function Hero() {
           </Link>
 
           <Link href="#servicos" className="group relative flex-1">
-            <button className="inline-flex items-center justify-center gap-2.5 whitespace-nowrap rounded-xl font-semibold transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-600 active:scale-[0.98] disabled:pointer-events-none disabled:opacity-50 h-16 px-8 text-lg press w-full border-2 border-white/20 bg-white/5 text-white hover:bg-white/10 hover:border-white">
+            <button className="inline-flex items-center justify-center gap-2.5 whitespace-nowrap rounded-xl font-semibold transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-600 active:scale-[0.98] disabled:pointer-events-none disabled:opacity-50 h-14 px-5 text-base xl:h-16 xl:px-8 xl:text-lg press w-full border-2 border-white/20 bg-[#243243]/75 text-white hover:bg-white/20 hover:border-white">
               <ChevronRight className="h-5 w-5" />
               Ver serviços
             </button>
           </Link>
         </motion.div>
 
-        <div className="mt-6 flex flex-wrap justify-center gap-x-5 gap-y-2 text-xs text-slate-300 sm:justify-start">
+        <div className="mt-6 flex flex-wrap justify-center gap-x-5 gap-y-2 text-xs text-white/90 lg:justify-start">
           <div className="inline-flex items-center gap-1.5">
             <MapPin className="h-3.5 w-3.5" />
             <span>{settings.endereco}</span>
@@ -114,12 +114,12 @@ export default function Hero() {
         </div>
       </div>
 
-      <div className="relative z-10 mt-8 flex flex-col items-center justify-center gap-4 md:mt-0">
+      <div className="relative z-10 mt-8 flex flex-col items-center justify-center gap-4 lg:mt-0">
         <motion.div
           initial={{ opacity: 0, y: 16 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ delay: 0.35, duration: 0.6 }}
-          className="w-full max-w-sm rounded-3xl border border-white/15 bg-brand-950/45 p-5 text-white backdrop-blur-xl shadow-card"
+          className="w-full max-w-sm rounded-3xl border border-white/15 bg-[#101a26]/75 p-5 text-white backdrop-blur-xl shadow-card"
         >
           <div className="mb-4 flex items-start justify-between gap-3">
             <div>
@@ -127,11 +127,11 @@ export default function Hero() {
                 <span
                   className={`h-2.5 w-2.5 rounded-full ${agenda?.today_open ? "bg-emerald-400 shadow-[0_0_12px_rgba(52,211,153,.8)]" : "bg-amber-400"}`}
                 />
-                <p className="text-xs font-bold uppercase tracking-[0.15em] text-slate-300">
+                <p className="text-xs font-bold uppercase tracking-[0.15em] text-white/90">
                   {agenda?.today_open ? "Agenda aberta hoje" : "Próximos horários"}
                 </p>
               </div>
-              <p className="mt-1 text-sm text-slate-400">
+              <p className="mt-1 text-sm text-white/90">
                 Escolha um horário e finalize sua reserva.
               </p>
             </div>
@@ -150,9 +150,9 @@ export default function Hero() {
                 <Link
                   key={slot.date + slot.time}
                   href="/agendar"
-                  className="group rounded-xl border border-white/10 bg-white/5 px-3 py-2.5 transition hover:border-red-400/60 hover:bg-red-500/10"
+                  className="group rounded-xl border border-white/10 bg-[#243243]/75 px-3 py-2.5 transition hover:border-red-400/60 hover:bg-red-500/10"
                 >
-                  <span className="block text-[10px] font-bold uppercase tracking-wide text-slate-400">
+                  <span className="block text-[10px] font-bold uppercase tracking-wide text-white/90">
                     {dayLabel(slot.date, agenda.today)}
                   </span>
                   <span className="mt-0.5 flex items-center gap-1.5 text-base font-bold text-white">
@@ -163,17 +163,17 @@ export default function Hero() {
               ))}
             </div>
           ) : (
-            <div className="rounded-xl border border-white/10 bg-white/5 p-4 text-sm text-slate-300">
+            <div className="rounded-xl border border-white/10 bg-[#243243]/75 p-4 text-sm text-white/90">
               Novos horários serão liberados em breve.
             </div>
           )}
         </motion.div>
 
-        <div className="w-full max-w-sm rounded-2xl border border-white/10 bg-white/5 p-5 text-white backdrop-blur-md shadow-card">
-          <p className="text-xs font-bold uppercase tracking-wide text-slate-400 mb-1">
+        <div className="w-full max-w-sm rounded-2xl border border-white/10 bg-[#101a26]/75 p-5 text-white backdrop-blur-md shadow-card">
+          <p className="text-xs font-bold uppercase tracking-wide text-white/90 mb-1">
             Sua próxima visita
           </p>
-          <p className="text-sm text-slate-300 font-medium">
+          <p className="text-sm text-white/90 font-medium">
             Escolha um serviço e consulte todos os dias disponíveis.
           </p>
           <Link href="/agendar" className="block mt-4">
