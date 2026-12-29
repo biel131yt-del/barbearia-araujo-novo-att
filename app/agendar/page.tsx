@@ -49,6 +49,7 @@ export default function Agendar() {
     [loading, setLoading] = useState(false),
     [saving, setSaving] = useState(false),
     [success, setSuccess] = useState(false);
+  const [method, setMethod] = useState<"on_site" | "pix">("on_site");
   const [payerEmail, setPayerEmail] = useState("");
   const [pix, setPix] = useState<PixCheckout | null>(null);
   const [paymentStatus, setPaymentStatus] = useState("pending");
@@ -148,6 +149,7 @@ export default function Agendar() {
           date,
           time,
           expected_price_cents: quote,
+          payment_method: method,
         }),
       });
       const d = await r.json();
@@ -162,6 +164,10 @@ export default function Agendar() {
           setStep(2);
         }
         throw new Error(d.error);
+      }
+      if (method === "on_site") {
+        setSuccess(true);
+        return;
       }
       const paymentResponse = await fetch("/api/payments/pix", {
         method: "POST",
@@ -219,7 +225,12 @@ export default function Agendar() {
           ) : success ? (
             <section className="rounded-3xl border border-white/10 bg-white/5 p-8 text-center">
               <CheckCircle2 size={48} className="text-green-400 mx-auto mb-4" />
-              <h2 className="text-2xl font-bold">Pagamento confirmado!</h2>
+              <h2 className="text-2xl font-bold">
+                {method === "on_site" ? "Horário reservado!" : "Pagamento confirmado!"}
+              </h2>
+              {method === "on_site" && (
+                <p className="mt-3 font-semibold">Pague na barbearia no dia do atendimento.</p>
+              )}
               <p className="text-slate-300 mt-3">
                 {service?.name} ·{" "}
                 {new Date(`${date}T12:00:00`).toLocaleDateString("pt-BR")} às{" "}
@@ -439,29 +450,52 @@ export default function Agendar() {
                       </dd>
                     </div>
                   </dl>
-                  <label className="block text-left">
-                    <span className="mb-2 block text-sm font-medium text-slate-300">
-                      E-mail para o comprovante
-                    </span>
-                    <input
-                      type="email"
-                      required
-                      value={payerEmail}
-                      onChange={(e) => setPayerEmail(e.target.value)}
-                      placeholder="seu@email.com"
-                      className="w-full rounded-xl border border-white/10 bg-brand-950/60 px-4 py-3 text-white outline-none focus:border-red-500"
-                    />
-                  </label>
-                  <p className="text-xs text-slate-400">
-                    Ao continuar, o Pix será gerado com o valor total. O horário
-                    fica reservado por 30 minutos enquanto aguardamos o pagamento.
-                  </p>
+                  <fieldset disabled={saving} className="space-y-3">
+                    <legend className="text-lg font-bold">Como prefere pagar?</legend>
+                    {([
+                      ["on_site", "Pagar no local", "Reserve agora e pague na barbearia. Sem pagamento antecipado."],
+                      ["pix", "Pagar agora com Pix", "Gere o QR Code e pague pelo celular."],
+                    ] as const).map(([value, title, description]) => (
+                      <label key={value} className={`flex cursor-pointer items-start gap-3 rounded-2xl border-2 p-4 text-left focus-within:ring-2 focus-within:ring-red-400 ${method === value ? "border-emerald-500 bg-emerald-500/10" : "border-slate-500/50"}`}>
+                        <input type="radio" name="payment" value={value} checked={method === value}
+                          onChange={() => { setMethod(value); setError(""); }}
+                          className="mt-1 h-5 w-5 shrink-0 accent-emerald-600" />
+                        <span>
+                          <strong className="block text-base">{title}</strong>
+                          <span className="mt-1 block text-sm text-slate-300">{description}</span>
+                        </span>
+                      </label>
+                    ))}
+                  </fieldset>
+                  {method === "pix" && (
+                    <>
+                      <label className="block text-left">
+                        <span className="mb-2 block text-sm font-medium text-slate-300">
+                          E-mail para o comprovante
+                        </span>
+                        <input
+                          type="email"
+                          required
+                          value={payerEmail}
+                          onChange={(e) => setPayerEmail(e.target.value)}
+                          placeholder="seu@email.com"
+                          className="w-full rounded-xl border border-white/10 bg-brand-950/60 px-4 py-3 text-white outline-none focus:border-red-500"
+                        />
+                      </label>
+                      <p className="text-xs text-slate-400">
+                        Ao continuar, o Pix será gerado com o valor total. O horário
+                        fica reservado por 30 minutos enquanto aguardamos o pagamento.
+                      </p>
+                    </>
+                  )}
                   <button
-                    disabled={saving || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(payerEmail)}
+                    disabled={saving || (method === "pix" && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(payerEmail))}
                     className={primary}
                     onClick={book}
                   >
-                    {saving ? "Gerando Pix…" : "Gerar Pix e reservar"}
+                    {method === "on_site"
+                      ? (saving ? "Reservando…" : "Reservar e pagar no local")
+                      : (saving ? "Gerando Pix…" : "Gerar Pix e reservar")}
                   </button>
                   <button
                     disabled={saving}

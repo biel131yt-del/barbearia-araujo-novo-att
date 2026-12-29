@@ -194,7 +194,7 @@ export default function ClientePage() {
                             </span>
                           ) : ap.payment_status === "pending" ? (
                             <span className="text-amber-600 font-medium">
-                              Pendente
+                              {ap.payment_method === "on_site" ? "Pagar no local" : "Pendente"}
                             </span>
                           ) : (
                             <span className="text-gray-600 font-medium">

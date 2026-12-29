@@ -223,7 +223,7 @@ export default function AgendaPage() {
                       </span>
                     </td>
                     <td className="px-4 py-3 text-gray-700">
-                      {ap.payment_method || "Pendente"}
+                      {ap.payment_method === "on_site" ? "Pagar no local" : ap.payment_method || "Pendente"}
                     </td>
                     <td className="px-4 py-3 text-right">
                       {["scheduled", "confirmed"].includes(ap.status) && (

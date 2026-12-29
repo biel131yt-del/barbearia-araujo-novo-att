@@ -13,10 +13,15 @@ export async function POST(req: Request) {
       { status: 401 },
     );
   try {
+    const { service_id, date, time, payment_method = "pix" } = await req.json();
+    if (payment_method !== "pix" && payment_method !== "on_site")
+      return NextResponse.json({ error: "Escolha como pagar." }, { status: 400 });
+    const onSite = payment_method === "on_site";
     await sql`
       UPDATE appointments a SET status='cancelled', cancelled_at=NOW(), updated_at=NOW()
       WHERE a.client_id=${client.id}
         AND a.whatsapp_required=false
+        AND a.payment_method IS DISTINCT FROM 'on_site'
         AND a.payment_status='pending'
         AND a.status='scheduled'
         AND NOT EXISTS (
@@ -45,7 +50,6 @@ export async function POST(req: Request) {
         },
         { status: 409 },
       );
-    const { service_id, date, time } = await req.json();
     if (
       !Number.isInteger(service_id) ||
       !validDate(date || "") ||
@@ -56,8 +60,9 @@ export async function POST(req: Request) {
         { status: 400 },
       );
     const [appointment] = await sql`
-      INSERT INTO appointments(client_id, client_name, client_phone, service_id, service_name, price_cents, duration_minutes, appointment_date, appointment_time, whatsapp_required)
-      SELECT ${client.id}, ${client.name}, ${client.phone}, s.id, s.name, COALESCE(p.price_cents,s.price_cents), s.duration_minutes, ${date}::date, ${time}::time, false
+      INSERT INTO appointments(client_id, client_name, client_phone, service_id, service_name, price_cents, duration_minutes, appointment_date, appointment_time, whatsapp_required, status, payment_method)
+      SELECT ${client.id}, ${client.name}, ${client.phone}, s.id, s.name, COALESCE(p.price_cents,s.price_cents), s.duration_minutes, ${date}::date, ${time}::time, false,
+        ${onSite ? "confirmed" : "scheduled"}, ${onSite ? "on_site" : null}
       FROM services s LEFT JOIN service_promotions p ON p.service_id=s.id AND p.is_active=true
       AND ${date}::date BETWEEN p.valid_from AND p.valid_until AND p.price_cents<s.price_cents
       WHERE s.id = ${service_id} AND s.is_active = true
